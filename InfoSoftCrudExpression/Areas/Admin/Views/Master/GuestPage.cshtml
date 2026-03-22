@@ -1,0 +1,91 @@
+﻿
+  <style>
+    body {
+      background: #f2f7ff;
+    }
+    .card {
+      border-radius: 15px;
+      box-shadow: 0 4px 25px rgba(0,0,0,0.1);
+    }
+    .btn-primary {
+      background: linear-gradient(to right, #4e54c8, #8f94fb);
+      border: none;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(to right, #8f94fb, #4e54c8);
+    }
+    h2 {
+      color: #4e54c8;
+      font-weight: bold;
+    }
+  </style>
+
+  <div class="container my-5">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="card p-4">
+          <h2 class="text-center mb-4">Guest Entry</h2>
+          <form id="guestForm">
+            <div class="mb-3">
+              <label for="guestName" class="form-label">Name</label>
+              <input type="text" class="form-control" id="guestName" placeholder="Enter Name" required>
+            </div>
+            <div class="mb-3">
+              <label for="guestAddress" class="form-label">Address</label>
+              <input type="text" class="form-control" id="guestAddress" placeholder="Enter Address" required>
+            </div>
+            <div class="mb-3">
+              <label for="guestAmount" class="form-label">Amount</label>
+              <input type="number" class="form-control" id="guestAmount" placeholder="Enter Amount" required>
+            </div>
+            <div class="mb-3 text-center">
+              <button type="submit" class="btn btn-primary w-50">Submit</button>
+            </div>
+          </form>
+          <hr>
+          <h4 class="text-center">Guest List</h4>
+          <table class="table table-striped mt-3" id="guestTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Address</th>
+                <th>Amount</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Guest entries will appear here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+ 
+  <script>
+    const form = document.getElementById('guestForm');
+    const tableBody = document.querySelector('#guestTable tbody');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('guestName').value;
+      const address = document.getElementById('guestAddress').value;
+      const amount = document.getElementById('guestAmount').value;
+
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td>${name}</td>
+        <td>${address}</td>
+        <td>${amount}</td>
+        <td>
+          <button class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Delete</button>
+        </td>
+      `;
+      tableBody.appendChild(row);
+
+      form.reset();
+    });
+  </script>

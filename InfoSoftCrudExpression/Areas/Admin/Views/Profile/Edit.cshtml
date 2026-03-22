@@ -1,0 +1,92 @@
+﻿@model InfoSoftModel.ProfileModel
+@{
+	var userName = User.Identity?.Name ?? "Guest";
+	var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "";
+	var profileImage = User.FindFirst("ProfileImage")?.Value ?? "/images/default-profile.png";
+	var roleId = User.FindFirst("RollId")?.Value ?? "0";
+	var userId = User.FindFirst("UserId")?.Value ?? "0";
+	var empCode = User.FindFirst("EmpCode")?.Value ?? "";
+}
+
+
+<section class="content">
+	<div class="container-fluid">
+		<div class="card card-default">
+			<div class="card-body">
+				<div class="card-header">
+					<h3 class="card-title">@((userId=="0") ? "Create Profile" : "Update Profile")</h3>
+				</div>
+				<form id="department" name="departmentForm" asp-action="Edit" method="post" enctype="multipart/form-data" onsubmit="return validateForm()">
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label for="FullName"><b>Full Name</b></label>
+							<input class="form-control" name="FullName" value="@Model.FullName" placeholder="Enter Full Name" required />
+						</div>
+						<div class="col-md-6 mb-3">
+							<label for="Email"><b>Email</b></label>
+							<input class="form-control" name="Email" value="@Model.Email" placeholder="Enter Email" required />
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label for="PhoneNo"><b>Phone Number</b></label>
+							<input class="form-control" name="PhoneNo" value="@Model.PhoneNo" placeholder="Enter Phone Number" required />
+						</div>
+						<div class="col-md-6 mb-3">
+							<div class="form-check mt-4">
+								<input class="form-check-input" type="checkbox" id="IsAdmin" name="IsAdmin" value="true" @(Model.IsAdmin ? "checked" : "") />
+								<label class="form-check-label" for="IsAdmin"><b>IsAdmin</b></label>
+							</div>
+						</div>
+					</div>
+					<div class="row align-items-center">
+						<div class="col-md-6 mb-3">
+							<label for="ProfileImage"><b>Upload Image</b></label>
+							<input type="file" class="form-control" id="ProfileImage" name="ProfileImage" accept="image/*" onchange="previewImage(event)" />
+						</div>
+						<div class="col-md-6 mt-2  text-center">
+							<!-- Show existing profile image from DB -->
+							@if (!string.IsNullOrEmpty(Model.ProfileImagePath))
+							{
+								<img id="previewImg"
+									 src="@profileImage"
+									 alt="Profile Image"
+									 class="rounded-circle me-2"
+									 width="150" height="150" />
+										  <input type="hidden" name="ProfileImagePath" value="@Model.ProfileImagePath" />
+							}
+							else
+							{
+								<img id="previewImg"
+									 src="@Url.Content("~/images/default-profile.png")"
+									 alt="Profile Image"
+									 class="rounded-circle me-2"
+									 width="150" height="150" />
+										  <input type="hidden" name="ProfileImagePath" value="images/default-profile.png" />
+							}
+						</div>
+					</div>
+					<button type="submit" class="btn btn-primary">Submit</button>
+					<input type="hidden" name="Id" value="@Model.Id" />
+					<input type="hidden" name="CreatedBy" value="@userId" />
+					<input type="hidden" name="UserEmail" value="@userEmail" />
+
+				</form>
+			</div>
+		</div>
+	</div>
+</section>
+
+
+<script>
+	function previewImage(event) {
+		var output = document.getElementById('previewImg');
+		output.src = URL.createObjectURL(event.target.files[0]);
+		output.onload = function () {
+			URL.revokeObjectURL(output.src); // free memory
+		}
+	}
+</script>
+
+
+

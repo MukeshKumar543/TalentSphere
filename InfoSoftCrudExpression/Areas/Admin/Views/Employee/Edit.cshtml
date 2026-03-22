@@ -1,0 +1,126 @@
+﻿@model InfoSoftModel.EmployeeModel
+@{
+	ViewData["Title"] = "Employee Add Update";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
+<section class="content">
+	<div class="container-fluid">
+		<div class="card card-default">
+			<div class="card-body">
+				<div class="card-header d-flex justify-content-between align-items-center">
+					<h3 class="card-title">@(Model.Id == 0 ? "Create Employee" : "Update Employee")</h3>
+					<a href="javascript:void(0);" class="btn btn-secondary" onclick="window.history.back();">
+						<i class="fas fa-arrow-left"></i> Back
+					</a>
+				</div>
+				
+				<form id="employeeForm" name="employeeForm" class="form-horizontal">
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label for="employeeName"><b>Employee Name</b></label>
+							<input class="form-control" id="employeeName" name="employeeName" value="@Model.EmployeeName" ; placeholder="Enter Employee Name" required />
+						</div>
+						<div class="col-md-6 mb-3">
+							<label for="email"><b>Email</b></label>
+							<input class="form-control" id="email" name="email" value="@Model.Email" placeholder="Enter Email" required />
+						</div>
+					</div>
+
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label for="phoneno"><b>Phone No</b></label>
+							<input class="form-control" id="phoneno" name="phoneno" value="@Model.PhoneNo" placeholder="Enter Phone No" required maxlength="10" />
+						</div>
+
+
+						<div class="col-md-6 mb-3">
+							<label><b>Gender</b></label><br />
+							<div class="form-check form-check-inline">
+								<input class="form-check-input" type="radio" name="Gender" value="1" @(Model.Gender == "1" ? "checked" : "") /> Male
+
+							</div>
+							<div class="form-check form-check-inline">
+								<input class="form-check-input" type="radio" name="Gender" value="2" @(Model.Gender == "2" ? "checked" : "") /> Female
+							</div>
+							<div class="form-check form-check-inline">
+								<input class="form-check-input" type="radio" name="Gender" value="3" @(Model.Gender == "3" ? "checked" : "") /> Other
+							</div>
+						</div>
+					</div>
+
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label for="department"><b>Department</b></label>
+							<select id="department" name="Department" class="form-control" required>
+								<option value="" disabled>Select Department</option>
+								<option value="1">Human Resources</option>
+								<option value="2">Information Technology</option>
+								<option value="3">Finance</option>
+								<option value="4">Marketing</option>
+							</select>
+						</div>
+
+						<div class="col-md-6">
+							<label for="isactive"><b>Status</b></label><br />
+							<input type="checkbox" id="isactive" name="IsActive" value="true" @(Model.IsActive == true ? "checked" : "") />
+						</div>
+					</div>
+
+					<div class="card-footer">
+						<button type="submit" class="btn btn-info">Save</button>
+					</div>
+					
+					<input type="hidden" id="id" name="Id" value="@Model.Id" />
+
+				</form>
+			</div>
+		</div>
+	</div>
+</section>
+
+
+@section Scripts {
+	<script>
+		$(document).ready(function() {
+			debugger;
+			$('#employeeForm').submit(function(e) {
+				e.preventDefault();
+
+				const employeedata = {
+					Id: parseInt($('#id').val()),
+					EmployeeName: $('#employeeName').val(),
+					Email: $('#email').val(),
+					PhoneNo: $('#phoneno').val(),
+					Gender: $('input[name="Gender"]:checked').val(),   
+					Department: $('#department').val(),
+					IsActive: true,
+					CreatedDate: new Date().toISOString()
+				};
+				console.log(JSON.stringify(employeedata))
+				$.ajax({
+					url: '/api/Admin/EmployeeApi/Edit',
+					type: 'POST',
+					contentType: 'application/json',
+					data: JSON.stringify(employeedata),
+					success: function(response) {
+						console.log("data",response)
+					   if (response.success) {
+							Swal.fire("Success",response.message, "success").then(() => {
+								window.location.href = '/Admin/Employee/Index';
+							});
+					   } else {
+							Swal.fire("Error", response.message, "error");
+						}
+					},
+					 error: function(xhr) {
+						Swal.fire("Error", xhr.responseJSON?.message || "Unexpected error occurred.", "error");
+					}
+				});
+			});
+		});
+	</script>
+}

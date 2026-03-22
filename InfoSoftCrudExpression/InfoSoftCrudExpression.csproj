@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.1" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="8.0.22" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="SqlDapper.SqlServer" Version="0.7.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Controllers\ApiController\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\InfoSoftAbstraction\InfoSoftAbstraction.csproj" />
+    <ProjectReference Include="..\InfoSoftCommon\InfoSoftCommon.csproj" />
+    <ProjectReference Include="..\InfoSoftRepository\InfoSoftRepository.csproj" />
+    <ProjectReference Include="..\InfoSoftService\InfoSoftService.csproj" />
+  </ItemGroup>
+
+</Project>

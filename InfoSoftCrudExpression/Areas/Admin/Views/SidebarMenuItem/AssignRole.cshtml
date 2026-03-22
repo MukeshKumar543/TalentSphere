@@ -1,0 +1,70 @@
+﻿@model InfoSoftModel.RolesModel
+@{
+    var userId = User.FindFirst("UserId")?.Value ?? "0";
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<form asp-action="AssignRole" method="post" class="d-flex align-items-center gap-4 mb-3">
+    <div class="row">
+        <div class="col-md-6">
+            <select class="form-control" name="Name" id="Name">
+                <option value="" disabled selected hidden>Loading Userss...</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="RoleAdmin"
+               name="SelectedRoles" value="Admin"
+        @(Model.SelectedRoles != null && Model.SelectedRoles.Contains("Admin") ? "checked" : "") />
+        <label class="form-check-label" for="RoleAdmin">Admin</label>
+    </div>
+
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="RoleHr"
+               name="SelectedRoles" value="HR"
+        @(Model.SelectedRoles != null && Model.SelectedRoles.Contains("HR") ? "checked" : "") />
+        <label class="form-check-label" for="RoleHr">HR</label>
+    </div>
+
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="RoleUser"
+               name="SelectedRoles" value="User"
+        @(Model.SelectedRoles != null && Model.SelectedRoles.Contains("User") ? "checked" : "") />
+        <label class="form-check-label" for="RoleUser">User</label>
+    </div>
+
+    <input type="hidden" name="Id" value="@Model.Id" />
+    <input type="hidden" name="CreatedBy" value="@userId" />
+    <button type="submit" class="btn btn-primary">Submit</button>
+</form>
+<script>
+     $(document).ready(function () {
+        loadUsers(); 
+    });
+    function loadUsers() {
+            debugger
+        $.ajax({
+            url: '/SidebarMenuItem/GetAllUsers',
+            type: 'GET',
+            success: function (names) {
+                const $userName = $('#Name');
+                $userName.empty();
+                $userName.append(`<option value="" disabled selected hidden>Select Users</option>`);
+
+                $.each(names, function (i, nam) {
+                    $userName.append(`<option value="${nam.id}">${dept.userEmail}</option>`);
+                });
+            },
+            error: function () {
+                alert('Failed to load users');
+            }
+        });
+    }
+</script>

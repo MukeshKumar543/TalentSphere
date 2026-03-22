@@ -1,0 +1,130 @@
+﻿@model InfoSoftModel.RoleModel
+@{
+    ViewData["Title"] = "Role Add Update";
+}
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-12 d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">Role Master</h2>
+                <a href="javascript:void(0);" class="btn btn-secondary" onclick="window.history.back();">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card card-secondary">
+                    <div class="card-header">
+                        <h4 class="card-title">@((Model.Id == 0) ? "Add Role" : "Update Role")</h4>
+                    </div>
+                    <form id="roleForm" class="form-horizontal">
+                        <div class="card-body">
+                            <input type="hidden" id="id" name="Id" value="@Model.Id" />
+                            <div class="form-group row">
+                                <label for="departmentName" class="col-sm-2 col-form-label">Role Name</label>
+                                <div class="col-sm-10">
+                                    <input type="text" class="form-control" id="roleName" name="RoleName" placeholder="Enter Role Name" value="@Model.Name" required />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer">
+                            <button type="submit" class="btn btn-info">Save</button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            debugger;
+            $('#roleForm').submit(function(e) {
+                e.preventDefault();
+
+                const role = {
+                    Id: parseInt($('#id').val()),
+                    Name: $('#roleName').val(),
+                };
+                console.log(JSON.stringify(role))
+                $.ajax({
+                    url: '/api/Admin/RoleApi/Save',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(role),
+                    success: function(response) {
+                       if (response.success) {
+                            Swal.fire("Success", response.message, "success").then(() => {
+                                window.location.href = '/Admin/Master/Role';
+                            });
+                       } else {
+                            Swal.fire("Error", response.message, "error");
+                        }
+                    },
+                     error: function(xhr) {
+                        Swal.fire("Error", xhr.responseJSON?.message || "Unexpected error occurred.", "error");
+                    }
+                });
+            });
+        });
+    </script>
+}
+
+<script>
+          $(document).ready(function () {
+        let isDuplicate = false;
+
+        $('#departmentName').on('blur', function () {
+            let departmentName = $(this).val().trim();
+
+            if (departmentName !== '') {
+                $.ajax({
+                    url: '/api/DepartmentApi/CheckDuplicateDept',
+                    type: 'POST',
+                    data: { DepartmentName: departmentName },
+                    success: function (response) {
+                        console.log("API Response:", response);
+
+                        if (response.success) {
+                            // Duplicate department => show Swal
+                            isDuplicate = true;
+                            Swal.fire('Warning', response.message, 'warning');
+                        } else {
+                            // New department => no Swal, just log
+                            isDuplicate = false;
+                            console.log('Department name is new');
+                        }
+                    },
+                    error: function () {
+                        Swal.fire('Error', 'Something went wrong while checking.', 'error');
+                    }
+                });
+            }
+        });
+
+        // Prevent form submit if duplicate
+        $('#departmentForm').on('submit', function (e) {
+            if (isDuplicate) {
+                e.preventDefault();
+                Swal.fire('Warning', 'Please enter a unique Department Name!', 'warning');
+            }
+        });
+    });
+
+
+</script>

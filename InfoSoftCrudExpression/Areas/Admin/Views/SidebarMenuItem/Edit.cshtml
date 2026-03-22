@@ -1,0 +1,155 @@
+﻿@model InfoSoftModel.SidebarMenuItemModel
+@{
+	ViewData["Title"] = "SidebarMenuItem Add Update";
+}
+@using System.Security.Claims
+
+@{
+	int userIdInt = 0;
+	if (User.Identity.IsAuthenticated)
+	{
+		var userIdClaim = ((ClaimsIdentity)User.Identity).FindFirst("UserId")?.Value;
+		Int32.TryParse(userIdClaim, out userIdInt);
+	}
+}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+<section class="content">
+	<div class="container-fluid">
+		<div class="card card-default">
+			<div class="card-body">
+				<div class="card-header d-flex justify-content-between align-items-center">
+					<h3 class="card-title">@(Model.Id == 0 ? "Create SidebarMenuItem" : "Update SidebarMenuItem")</h3>
+					<a href="javascript:void(0);" class="btn btn-secondary" onclick="window.history.back();">
+						<i class="fas fa-arrow-left"></i> Back
+					</a>
+				</div>
+				<form id="sidebarMenuItemForm" name="sidebarMenuItemForm">
+					<div class="row">
+					
+						<div class="col-md-6 mb-3 ">
+							<label for="MenuName"><b>Menu Name</b></label>
+							<select class="form-select" name="ParentId" id="MenuName" onchange="setMenuNameText()">
+								<option value="" disabled selected hidden>Loading MenuName...</option>
+							</select>
+						</div>
+						<div class="col-md-6 mb-3">
+							<label for="displayName"><b>Display Name</b></label>
+							<input class="form-control" id="displayName" name="displayName" value="@Model.DisplayName" ; placeholder="Enter Display Name" required />
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label for="displayOrder"><b>Display Order</b></label>
+							<input class="form-control" id="displayOrder" name="displayOrder" value="@Model.DisplayOrder" ; placeholder="Enter DisplayOrder" required />
+						</div>
+						<div class="col-md-6 mb-3">
+							<label for="controllerName"><b>Controller Name</b></label>
+							<input class="form-control" id="controllerName" name="controllerName" value="@Model.ControllerName" ; placeholder="Enter Controller Name" />
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label for="actionName"><b>Action Name</b></label>
+							<input class="form-control" id="actionName" name="actionName" value="@Model.ActionName" ; placeholder="Enter Action Name" />
+						</div>
+					</div>
+
+					<div class="card-footer">
+						<button type="submit" class="btn btn-info">Save</button>
+					</div>
+					
+					<input type="hidden" name="CreatedBy" id="UserId" value="@userIdInt" />
+					<input type="hidden" name="Id"id="id" value="@Model.Id" />
+					<input type="hidden" name="MenuName" id="MenuNameText" value="@Model.MenuName" />
+				</form>
+			</div>
+		</div>
+	</div>
+</section>
+
+<<script>
+	 $(document).ready(function () {
+		 // Form submit
+		 $('#sidebarMenuItemForm').submit(function (e) {
+			 e.preventDefault();
+
+			 const sidebarmenuitem = {
+				 Id: parseInt($('#id').val()) || 0,
+				 ParentId: $('#MenuName').val() || null,
+				 MenuName: $('#MenuNameText').val(),
+				 DisplayName: $('#displayName').val(),
+				 DisplayOrder: parseInt($('#displayOrder').val()) || 0,
+				 ControllerName: $('#controllerName').val(),
+				 ActionName: $('#actionName').val(),
+				 CreatedBy: parseInt($('#UserId').val()) || 0,
+			 };
+
+			 $.ajax({
+				 url: '/api/Admin/SidebarMenuItemApi/Edit',
+				 type: 'POST',
+				 contentType: 'application/json',
+				 data: JSON.stringify(sidebarmenuitem),
+				 success: function (response) {
+					 if (response.success) {
+						 Swal.fire("Success", response.message, "success").then(() => {
+							 window.location.href = '/Admin/SidebarMenuItem/Index';
+						 });
+					 } else {
+						 Swal.fire("Error", response.message, "error");
+					 }
+				 },
+				 error: function (xhr) {
+					 Swal.fire("Error", xhr.responseJSON?.message || "Unexpected error occurred.", "error");
+				 }
+			 });
+		 });
+
+		 // Load dropdown on page load
+		 loadSidebarMenuItem();
+	 });
+
+	
+</script>
+<script>
+	// Update hidden MenuName text field when dropdown changes
+	function setMenuNameText() {
+		const dropdown = document.getElementById("MenuName");
+		if (dropdown.selectedIndex >= 0) {
+			const selectedText = dropdown.options[dropdown.selectedIndex].text;
+			document.getElementById("MenuNameText").value = selectedText;
+		}
+	}
+
+	// Populate MenuName dropdown
+	function loadSidebarMenuItem() {
+		debugger; // safe now
+		$.ajax({
+			url: '/api/Admin/SidebarMenuItemApi/MenuDropdown',
+			type: 'GET',
+			success: function (menuname) {
+				console.log("Menu data:", menuname);
+
+				const $menunameDropdown = $('#MenuName');
+				const selectedId = @Html.Raw(Model.ParentId ?? 0);
+
+				$menunameDropdown.empty();
+				$menunameDropdown.append(`<option value="" disabled selected hidden>Select MenuName</option>`);
+				$menunameDropdown.append(`<option value="0" ${selectedId === 0 ? 'selected' : ''}> #</option>`);
+
+				$.each(menuname, function (i, menu) {
+					const selectedAttr = (menu.id === selectedId) ? 'selected' : '';
+					$menunameDropdown.append(`<option value="${menu.id}" ${selectedAttr}>${menu.menuName}</option>`);
+				});
+			},
+			error: function () {
+				Swal.fire("Error", "Failed to load menuName", "error");
+			}
+		});
+	}
+</script>
+
+
+
+

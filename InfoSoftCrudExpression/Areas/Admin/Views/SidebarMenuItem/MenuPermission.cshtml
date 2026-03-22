@@ -1,0 +1,342 @@
+﻿<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<section class="content-header">
+	<div class="container-fluid">
+		<div class="row mb-2">
+			<div class="col-12 d-flex justify-content-between align-items-center">
+				<h2 class="mb-0">Menu Permission</h2>
+				<a href="javascript:void(0);" class="btn btn-secondary" onclick="window.history.back();">
+					<i class="fas fa-arrow-left"></i> Back
+				</a>
+			</div>
+		</div>
+	</div>
+</section>
+<section class="content">
+	<div class="container-fluid">
+		<div class="row">
+			<div class="col-md-12">
+				<div class="card card-secondary">
+
+					<div class="card-body">
+						<div class="row">
+							<!-- Select Role -->
+							<div class="col-md-6">
+								<div class="form-group">
+									<label for="RoleId">Select Role</label>
+									<select id="RoleId" name="RoleId" class="form-control">
+										<option value="">-- Select Role --</option>
+									</select>
+								</div>
+							</div>
+
+							<!-- Select User -->
+							<div class="col-md-6">
+								<div class="form-group">
+									<label for="UserId">Select User</label>
+									<select id="UserId" name="UserId" class="form-control">
+										<option value="">-- Select User --</option>
+									</select>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<div id="menuContainer" class="accordion"></div>
+<button id="savePermissions" class="btn btn-primary mt-3">Save</button>
+@using System.Security.Claims
+
+@{
+	int userIdInt = 0;
+	if (User.Identity.IsAuthenticated)
+	{
+		var userIdClaim = ((ClaimsIdentity)User.Identity).FindFirst("UserId")?.Value;
+		Int32.TryParse(userIdClaim, out userIdInt);
+	}
+	var roleId = User.FindFirst("RoleId")?.Value ?? "0";
+}
+<input type="hidden" name="CreatedBy" id="UserId" value="@userIdInt" />
+<input type="hidden" name="RoleId" id="RoleId" value="@roleId" />
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+	$(document).ready(function() {
+		// Load Menus
+		$.ajax({
+			url: '/api/Admin/SidebarMenuItemApi/GetMenus',
+			type: 'GET',
+			dataType: 'json',
+			success: function(response) {
+				if (response.success) {
+					var menuHtml = buildMenu(response.menus, 0);
+					$('#menuContainer').html(menuHtml);
+				} else {
+					alert('Failed to load menu');
+				}
+			},
+			error: function() {
+				alert('Error calling server');
+			}
+		});
+
+		// Build Menu Recursive
+		function buildMenu(menus, level) {
+			let html = '<div class="accordion" id="accordionLevel' + level + '">';
+
+			menus.forEach(function(menu, index) {
+				let collapseId = 'collapse' + level + '_' + index;
+
+				html += `<div class="accordion-item">
+							<h2 class="accordion-header" style="margin-left:20px;" id="heading${collapseId}">
+								<input type="checkbox" class="menu-checkbox me-2"
+									   style="margin-left:${level * 20}px;"
+									   value="${menu.id}" />
+								<button class="accordion-button ${level > 0 ? 'collapsed' : ''}"
+										type="button" data-bs-toggle="collapse"
+										data-bs-target="#${collapseId}" aria-expanded="${level === 0}"
+										aria-controls="${collapseId}">
+									${menu.displayName}
+								</button>
+							</h2>`;
+
+				if (menu.children && menu.children.length > 0) {
+					html += `<div id="${collapseId}" class="accordion-collapse collapse ${level === 0 ? 'show' : ''}"
+									aria-labelledby="heading${collapseId}" data-bs-parent="#accordionLevel${level}">
+								<div class="accordion-body">`;
+
+					html += `<div class="child-menu">`;
+					menu.children.forEach(function(child) {
+						html += `<div style="margin-left:${(level + 1) * 20}px;">
+									<input type="checkbox" class="menu-checkbox me-2"
+										   value="${child.id}" /> ${child.displayName}
+								 </div>`;
+					});
+					html += `</div>`;
+
+					html += '</div></div>';
+				}
+
+				html += '</div>';
+			});
+
+			html += '</div>';
+			return html;
+		}
+
+		// Save Permissions
+		$('#savePermissions').click(function() {
+			let selectedIds = [];
+			$('.menu-checkbox:checked').each(function() {
+				selectedIds.push($(this).val());
+			});
+
+			if (selectedIds.length === 0) {
+				alert('Please select at least one menu item.');
+				return;
+			}
+
+			let userId = $('#UserId').val();
+			let roleId = $('#RoleId').val();
+
+			$.ajax({
+				url: '/api/Admin/SidebarMenuItemApi/SubmitPermission',
+				type: 'POST',
+				contentType: 'application/json',
+				data: JSON.stringify({
+					menuIds: selectedIds,
+					createdBy: userId,
+					roleId: roleId
+				}),
+				success: function(response) {
+					if (response.success) {
+						Swal.fire("Success", response.message, "success").then(() => {
+							window.location.href = '/Admin/SidebarMenuItem/MenuPermission';
+						});
+					} else {
+						Swal.fire("Error", response.message, "error");
+					}
+				},
+				error: function() {
+					alert('Error saving permissions.');
+				}
+			});
+		});
+	});
+</script>
+<script>
+	$(document).ready(function () {
+		// 🔹 Load Roles on Page Load
+			$.ajax({
+		url: '/api/Admin/RoleApi/GetRoles',   // aapke API URL
+		type: 'GET',
+		dataType: 'json',
+		success: function (response) {
+			if (response.success) {
+				let roleDropdown = $('#RoleId');
+				roleDropdown.empty().append('<option value="">-- Select Role --</option>');
+
+				// response.data me roles array hai
+				$.each(response.data, function (i, role) {
+					roleDropdown.append(`<option value="${role.id}">${role.name}</option>`);
+				});
+			} else {
+				alert('Failed to load roles: ' + response.message);
+			}
+		},
+		error: function () {
+			alert('Error calling Role API.');
+		}
+	});
+
+
+		// 🔹 Load Users when Role is Selected
+		$('#RoleId').change(function () {
+			debugger;
+		//let roleId = $(this).val();
+			let roleId = parseInt($(this).val());
+	if (isNaN(roleId)) {
+		roleId = 0; // ya null, ya return kar do
+	}
+		let userDropdown = $('#UserId');
+
+		userDropdown.empty().append('<option value="">-- Select User --</option>');
+
+		if (roleId) {
+			$.ajax({
+		url: '/api/Admin/RoleApi/GetUsersByRole', // controller ke hisaab se adjust kare
+		type: 'GET',
+		data: { roleId: roleId }, // query string: ?roleId=1
+		dataType: 'json',
+		success: function(response) {
+			let userDropdown = $('#UserId');
+			userDropdown.empty().append('<option value="">-- Select User --</option>');
+
+			if (response.success && response.data.length > 0) {
+				$.each(response.data, function(i, user) {
+					userDropdown.append(`<option value="${user.id}">${user.name}</option>`);
+				});
+			} else {
+				alert('No users found for this role.');
+			}
+		},
+		error: function(xhr, status, error) {
+			console.log(xhr.responseText);
+			alert('Error calling User API.');
+		}
+	});
+
+		}
+	});
+
+		});
+</script>
+
+@* <script>
+	$(document).ready(function() {
+		// Load Menus
+		$.ajax({
+			url: '/api/SidebarMenuItemApi/GetMenus',
+			type: 'GET',
+			dataType: 'json',
+			success: function(response) {
+				if (response.success) {
+					var menuHtml = buildMenu(response.menus, 0);
+					$('#menuContainer').html(menuHtml);
+				} else {
+					alert('Failed to load menu');
+				}
+			},
+			error: function() {
+				alert('Error calling server');
+			}
+		});
+
+		// Build Menu Recursive
+		function buildMenu(menus, level) {
+			let html = '<div class="accordion" id="accordionLevel' + level + '">';
+
+			menus.forEach(function(menu, index) {
+				let collapseId = 'collapse' + level + '_' + index;
+
+				html += `<div class="accordion-item">
+							<h2 class="accordion-header" style="margin-left:20px;" id="heading${collapseId}">
+								<input type="checkbox" class="menu-checkbox me-2"
+									   style="margin-left:${level * 20}px;"
+									   value="${menu.id}" />
+								<button class="accordion-button ${level > 0 ? 'collapsed' : ''}"
+										type="button" data-bs-toggle="collapse"
+										data-bs-target="#${collapseId}" aria-expanded="${level === 0}"
+										aria-controls="${collapseId}">
+									${menu.displayName}
+								</button>
+							</h2>`;
+
+				if (menu.children && menu.children.length > 0) {
+					html += `<div id="${collapseId}" class="accordion-collapse collapse ${level === 0 ? 'show' : ''}"
+									aria-labelledby="heading${collapseId}" data-bs-parent="#accordionLevel${level}">
+								<div class="accordion-body">`;
+
+					html += `<div class="child-menu">`;
+					menu.children.forEach(function(child) {
+						html += `<div style="margin-left:${(level + 1) * 20}px;">
+									<input type="checkbox" class="menu-checkbox me-2"
+										   value="${child.id}" /> ${child.displayName}
+								 </div>`;
+					});
+					html += `</div>`;
+
+					html += '</div></div>';
+				}
+
+				html += '</div>';
+			});
+
+			html += '</div>';
+			return html;
+		}
+
+		// Save Permissions
+		$('#savePermissions').click(function() {
+			let selectedIds = [];
+			$('.menu-checkbox:checked').each(function() {
+				selectedIds.push($(this).val());
+			});
+
+			if (selectedIds.length === 0) {
+				alert('Please select at least one menu item.');
+				return;
+			}
+			 let userId = $('#UserId').val();
+	let roleId = $('#RoleId').val();
+
+			$.ajax({
+				url: '/api/SidebarMenuItemApi/SubmitPermission',
+				type: 'POST',
+				contentType: 'application/json',
+				data: JSON.stringify({
+			menuIds: selectedIds,
+			createdBy: userId,
+			roleId: roleId
+		}),
+				success: function(response) {
+					if (response.success) {
+						if (response.success) {
+							Swal.fire("Success", response.message, "success").then(() => {
+								window.location.href = '/SidebarMenuItem/MenuPermission';
+							});
+					   } else {
+							Swal.fire("Error", response.message, "error");
+						}
+				}
+				error: function() {
+					alert('Error saving permissions.');
+				}
+			});
+		});
+	});
+</script> *@

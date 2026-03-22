@@ -1,0 +1,67 @@
+﻿@model InfoSoftModel.SidebarMenuModel
+@{
+	ViewData["Title"] = "SidebarMenu Add Update";
+}
+@using System.Security.Claims
+
+@{
+	int userIdInt = 0;
+	if (User.Identity.IsAuthenticated)
+	{
+		var userIdClaim = ((ClaimsIdentity)User.Identity).FindFirst("UserId")?.Value;
+		Int32.TryParse(userIdClaim, out userIdInt);
+	}
+}
+
+
+@if (ViewBag.Message != null)
+{
+	<div class="alert alert-danger" role="alert" id="errorMessage">
+		@ViewBag.Message
+	</div>
+}
+
+
+<section class="content">
+	<div class="container-fluid">
+		<div class="card card-default">
+			<div class="card-body">
+				<div class="card-header">
+					<h3 class="card-title">@(Model.Id == 0 ? "Create SidebarMenu" : "Update Sidebar")</h3>
+				</div>
+				<form id="sidebarMenuItem" name="sidebarMenuItemForm" asp-action="Edit" method="post" onsubmit="return validateForm()">
+					<div class="row">
+
+						<div class="col-md-6 mb-3">
+							<label for="menuName"><b>Menu Name</b></label>
+							<input class="form-control" name="menuName" value="@Model.MenuName" ; placeholder="Enter Menu Name" required />
+						</div>
+						<div class="col-md-6 mb-3">
+							<label for="displayName"><b>Display Name</b></label>
+							<input class="form-control" name="displayName" value="@Model.DisplayName" ; placeholder="Enter Display Name" required />
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label for="displayOrder"><b>Display Order</b></label>
+							<input class="form-control" name="displayOrder" value="@Model.DisplayOrder" ; placeholder="Enter DisplayOrder" required />
+						</div>
+						
+					</div>
+					
+
+					<button type="submit" class="btn btn-primary" onclick="loadSidebarMenuItem()">Submit</button>
+					<button type="button" class="btn btn-primary" title="Back to Sidebar List"
+							onclick="window.location.href='@Url.Action("Index", "Department")'">
+						<i class="fas fa-arrow-left"></i> Back
+					</button>
+					<input type="hidden" name="CreatedBy" id="UserId" value="@userIdInt" />
+					<input type="hidden" name="Id" value="@Model.Id" />
+				</form>
+			</div>
+		</div>
+	</div>
+</section>
+
+
+

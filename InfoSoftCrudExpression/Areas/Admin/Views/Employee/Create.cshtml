@@ -1,0 +1,140 @@
+﻿@model InfoSoftModel.EmployeeModel
+@if (ViewBag.Message != null)
+{
+	<div class="alert alert-danger" role="alert" id="errorMessage">
+		@ViewBag.Message
+	</div>
+}
+<section class="content-header">
+	<div class="container-fluid">
+		<div class="row mb-2">
+			<div class="col-sm-6">
+				<h1>Create Employee</h1>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="content">
+	<div class="container-fluid">
+		<div class="card card-default">
+			<div class="card-body">
+				<form id="employee" name="employeeForm" asp-action="Create" method="post" onsubmit="return validateForm()">
+					<div class="row">
+
+						<div class="col-md-6 mb-3">
+							<label for="employeeName"><b>Employee Name</b></label>
+							<input type="text" class="form-control" name="employeeName" placeholder="Enter Employee Name" required />
+						</div>
+						<div class="col-md-6 mb-3">
+							<label for="email"><b>Email</b></label>
+							<input type="email" class="form-control" name="email" placeholder="Enter Email" required />
+						</div>
+					</div>
+
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label for="phoneno"><b>Phone No</b></label>
+							<input type="text" class="form-control" name="phoneno" placeholder="Enter Phone No" required />
+						</div>
+						<div class="col-md-6 mb-3">
+							<label><b>Gender</b></label><br />
+							<div class="form-check form-check-inline">
+								<input class="form-check-input" type="radio" name="gender" id="genderMale" value="1" required>
+								<label class="form-check-label" for="genderMale">Male</label>
+							</div>
+							<div class="form-check form-check-inline">
+								<input class="form-check-input" type="radio" name="gender" id="genderFemale" value="2">
+								<label class="form-check-label" for="genderFemale">Female</label>
+							</div>
+							<div class="form-check form-check-inline">
+								<input class="form-check-input" type="radio" name="gender" id="genderOther" value="3">
+								<label class="form-check-label" for="genderOther">Other</label>
+							</div>
+						</div>
+
+					</div>
+
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label for="department"><b>Department</b></label>
+							<select class="form-control" name="Department" id="Department" required>
+								<option value="" disabled selected hidden>Select Department</option>
+								<option value="1">Human Resources</option>
+								<option value="2">Information Technology</option>
+								<option value="3">Finance</option>
+								<option value="4">Marketing</option>
+							</select>
+						</div>
+						<div class="col-md-6">
+							<label for="isactive"><b>Status</b></label><br />
+
+							<input type="checkbox" id="isactive" name="IsActive" value="1") />
+						
+						</div>
+					</div>
+
+					<button type="submit" class="btn btn-primary">Submit</button>
+					
+					<button type="button" class="btn btn-primary" title="Back to Employee List"
+							onclick="window.location.href='@Url.Action("Index", "Employee")'">
+						<i class="fas fa-arrow-left"></i> Back
+					</button>
+
+
+				</form>
+			</div>
+		</div>
+	</div>
+</section>
+
+
+
+@section Scripts {
+	<script>
+		$(document).ready(function () {
+			setTimeout(function () {
+				$('#errorMessage').fadeOut('slow');
+			}, 8000);
+		});
+
+
+				function validateForm() {
+		  let employeeName = document.forms["employeeForm"]["employeeName"].value;
+		  if (employeeName == "") {
+			alert("Please Enter Employee Name");
+			return false;
+		  }
+		  
+		   let email = document.forms["employeeForm"]["email"].value;
+		  if (email == "") {
+			alert("Please Enter Employee Name");
+			return false;
+		  }
+		
+			 let phoneno = document.forms["employeeForm"]["phoneno"].value;
+		  if (phoneno == "") {
+			alert("Please Enter Employee Name");
+			return false;
+		  }
+		   let gender = document.forms["employeeForm"]["gender"].value;
+		  if (gender == "") {
+			alert("Please Select Gender");
+			return false;
+		  }
+		  let department = document.forms["employeeForm"]["Department"].value;
+		  if (department == "") {
+			alert("Please Select Department");
+			return false;
+		  }
+		  let isActive = document.forms["employeeForm"]["IsActive"].value;
+		  if (isActive == "") {
+			alert("Please Select Status");
+			return false;
+		  }
+
+
+		}
+	</script>
+}
+

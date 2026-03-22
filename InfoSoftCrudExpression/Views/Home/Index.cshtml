@@ -1,0 +1,25 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+<script>
+    var msg = sessionStorage.getItem("loginMessage");
+    if (msg) {
+        swal("Success", msg, "success");
+        sessionStorage.removeItem("loginMessage");
+    }
+</script>
+
+<div class="text-center">
+    
+    <h2>Welcome, @ViewBag.Username!</h2>
+</div>
+
+<script>
+        var msg = sessionStorage.getItem("loginMessage");
+    if (msg) {
+        swal("Success", msg, "success");
+        sessionStorage.removeItem("loginMessage");
+    }
+</script>
+

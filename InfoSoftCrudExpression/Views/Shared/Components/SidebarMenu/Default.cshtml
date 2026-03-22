@@ -1,0 +1,185 @@
+﻿@*  @model List<InfoSoftCrudExpression.Models.SidebarMenuItemModel>
+
+@foreach (var menu in Model)
+{
+    <a asp-area="" asp-controller="@menu.ControllerName" asp-action="@menu.ActionName">@menu.MenuName</a>
+} *@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    .sidebar-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        width: 100%; /* Ensures it doesn't overflow */
+    }
+
+        .sidebar-menu li {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 10px 15px;
+            color: #f0f0f0;
+            text-decoration: none;
+            border-bottom: 1px solid #ddd;
+           
+        }
+
+           
+        .sidebar-menu .menu-toggle {
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .sidebar-menu .submenu {
+            display: none;
+            padding-left: 10px;
+        }
+
+            .sidebar-menu .submenu.show {
+                display: block;
+            }
+
+            /* Remove bullet points from submenus */
+            .sidebar-menu .submenu li {
+                list-style-type: none;
+            }
+
+            /* Optional: indent submenu items less */
+            .sidebar-menu .submenu a {
+                padding-left: 25px;
+                font-weight: normal;
+                border: 1px;
+            }
+
+    .arrow-icon {
+        margin-right: 58px;
+        transition: transform 0.2s ease;
+        color: #f0f0f0;
+    }
+    .menu-toggle[aria-expanded="true"] .arrow-icon {
+    transform: rotate(90deg);
+}
+
+    .sidebar-menu {
+        width: 100%;
+        max-width: 100%;
+    }
+
+
+    .sidebar-menu a.menu-toggle {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%; /* full width of container */
+        font-weight: bold;
+        cursor: pointer;
+        padding: 10px 15px;
+        color: #f0f0f0;
+        text-decoration: none;
+        border-bottom: 1px solid #ddd;
+        box-sizing: border-box;
+    }
+
+    .submenu a.active {
+        background-color: #e6f0ff; /* light blue highlight */
+        font-weight: bold;
+        color: #0056b3;
+    }
+
+
+</style>
+
+@model List<InfoSoftModel.SidebarMenuItemModel>
+
+<ul class="sidebar-menu">
+    @foreach (var menu in Model)
+    {
+        <li>
+            @if (menu.Children != null && menu.Children.Any())
+            {
+                <a href="javascript:void(0);" class="menu-toggle" data-target="#submenu-@menu.Id" aria-expanded="false">
+                    @menu.DisplayName  <i class="fas fa-chevron-right arrow-icon"></i>
+                </a>
+                <ul class="submenu collapse" id="submenu-@menu.Id">
+                    @foreach (var sub in menu.Children)
+                    {
+                        <li>
+                            <a asp-controller="@sub.ControllerName" asp-action="@sub.ActionName">
+                                 @sub.DisplayName
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <a asp-controller="@menu.ControllerName" asp-action="@menu.ActionName">
+                    @menu.DisplayName
+                </a>
+            }
+        </li>
+    }
+</ul>
+
+
+<script>
+          document.addEventListener("DOMContentLoaded", function () {
+        const currentPage = window.location.pathname.toLowerCase();
+
+        // Highlight active link and open its parent menu
+        document.querySelectorAll(".submenu a").forEach(function (link) {
+            const linkPath = new URL(link.href).pathname.toLowerCase();
+
+            if (linkPath === currentPage) {
+                link.classList.add("active");
+
+                const parentSubmenu = link.closest(".submenu");
+                if (parentSubmenu) {
+                    parentSubmenu.classList.add("show");
+
+                    const parentToggle = document.querySelector(
+                        `.menu-toggle[data-target="#${parentSubmenu.id}"]`
+                    );
+                    if (parentToggle) {
+                        parentToggle.setAttribute("aria-expanded", "true");
+                    }
+                }
+            }
+        });
+
+        // Click to expand one menu at a time
+        document.querySelectorAll(".menu-toggle").forEach(function (toggle) {
+            toggle.addEventListener("click", function () {
+                const targetId = this.dataset.target;
+                const targetSubmenu = document.querySelector(targetId);
+
+                // Close all other submenus
+                document.querySelectorAll(".submenu.show").forEach(function (submenu) {
+                    if (submenu.id !== targetSubmenu.id) {
+                        submenu.classList.remove("show");
+                        const otherToggle = document.querySelector(
+                            `.menu-toggle[data-target="#${submenu.id}"]`
+                        );
+                        if (otherToggle) {
+                            otherToggle.setAttribute("aria-expanded", "false");
+                        }
+                    }
+                });
+
+                // Toggle current submenu
+                targetSubmenu.classList.toggle("show");
+                this.setAttribute(
+                    "aria-expanded",
+                    targetSubmenu.classList.contains("show")
+                );
+            });
+        });
+    });
+
+</script>
+

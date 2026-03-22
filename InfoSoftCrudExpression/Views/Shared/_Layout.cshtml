@@ -1,0 +1,160 @@
+﻿@* @using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    var session = HttpContextAccessor.HttpContext!.Session;
+
+    var userName = session.GetString("UserName") ?? "Guest";
+    var userEmail = session.GetString("UserEmail") ?? "";
+    var profileImage = session.GetString("ProfileImage") ?? "/images/default-profile.png";
+    var roleId = session.GetString("RollId") ?? "0";
+    var userId = session.GetString("UserId") ?? "0";
+    var empCode = session.GetString("EmpCode") ?? "";
+} *@
+@{
+    var userName = User.Identity?.Name ?? "Guest";
+    var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "";
+    var profileImage = User.FindFirst("ProfileImage")?.Value ?? "/images/default-profile.png";
+    var roleId = User.FindFirst("RoleId")?.Value ?? "0";
+    var userId = User.FindFirst("UserId")?.Value ?? "0";
+    var empCode = User.FindFirst("EmpCode")?.Value ?? "";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - InfoSoftCrudExpression</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/InfoSoftCrudExpression.styles.css" asp-append-version="true" />
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" />
+
+    <!-- DataTables Bootstrap 4 integration (optional, if using Bootstrap styling) -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css" />
+
+    <!-- DataTables Buttons CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap4.min.css" />
+
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap4.min.js"></script>
+
+    <!-- DataTables Buttons JS -->
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap4.min.js"></script>
+
+    <!-- JSZip (required for Excel export) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <!-- pdfmake (required for PDF export) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+
+    <!-- Buttons export (CSV, Excel, PDF, Print, Copy) -->
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+
+</head>
+<style>
+    .header {
+        color: #fff;
+        flex-shrink: 0;
+        background: radial-gradient(circle at 50% 45%, #00c077 0%, #00a36a 30%, #007a58 70%, #045b46 100%);
+       
+    }
+</style>
+<body>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="user-profile p-3 text-white border-bottom" id="profileDiv">
+                <div class="d-flex align-items-center">
+                    <img src="@profileImage" alt="" class="rounded-circle me-2" width="50" height="50" />
+                    <div>
+                        <strong>@userName</strong><br />
+                        <small>Welcomes</small>
+                    </div>
+                </div>
+            </div>
+            @await Component.InvokeAsync("SidebarMenu")
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header d-flex justify-content-between align-items-center px-3 py-2 bg-light border-bottom">
+                <h4 class="m-0">Welcome to InfoSoft Dashboard</h4>
+               
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle"
+                       id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="@profileImage" alt="" class="rounded-circle me-2" width="30" height="30" style="object-fit: cover;" />
+                    </a>
+                    
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                        <li>
+                            <a class="dropdown-item" asp-controller="Profile" asp-route-id="@userId" asp-action="Edit">
+                                <i class="bi bi-person-circle"></i> Profile
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" asp-controller="SidebarMenuItem" asp-action="AssignRole">
+                                <i class="bi bi-person-circle"></i> Assign Role
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" asp-controller="LogIn" asp-action="Forgot">
+                                <i class="bi bi-person-circle"></i> Forgot Password
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger" asp-controller="LogIn" asp-action="Index">
+                                <i class="bi bi-box-arrow-right"></i> Logout
+                            </a>
+                        </li>
+                       
+                    </ul>
+                   
+                </div>
+            </div>
+
+
+
+            <!-- Body Content -->
+            <div class="content-area">
+                <main role="main">
+                    @RenderBody()
+                </main>
+            </div>
+
+            <!-- Footer -->
+            <footer class="text-muted">
+                <div class="container">
+                    &copy; 2025 - InfoSoftCrudExpression - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+   
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+<script>
+    document.getElementById('profileDiv').addEventListener('click', function() {
+        window.location.href = '@Url.Action("Index", "Home")';
+    });
+</script>

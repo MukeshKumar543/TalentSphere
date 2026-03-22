@@ -1,0 +1,114 @@
+﻿<section class="content">
+	<div class="container-fluid">
+		<div class="card card-default">
+			<section class="content">
+				<div class="row mt-2 ms-3">
+					<div class="col-md-3">
+						<button type="button" class="btn btn-primary" title="Create Department"
+								onclick="window.location.href='@Url.Action("Edit", "SidebarMenu")'">
+							<i class="fas fa-arrow-left"></i> Create<i class="fa fa-pluse"></i>
+						</button>
+					</div>
+				</div>
+
+				<div class="container-fluid">
+					<div id="mainContent">
+						<table id="sidebarMenuTable" class="table">
+							<thead>
+								<tr>
+									<th>Sn No.</th>
+									<th>Menu Name</th>
+									<th>DisplayName  </th>
+									<th>Action</th>
+								</tr>
+							</thead>
+							<tbody id="sidebarMenuBody">
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</section>
+		</div>
+	</div>
+</section>
+
+
+@section Scripts {
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<script>
+					function loadSidebarMenu() {
+						debugger;
+					$.ajax({
+						url: '/SidebarMenu/Sidebar',
+						type: 'GET',
+						data: { },
+
+						success: function (data) {
+							let rows = '';
+							$.each(data, function (i, item) {
+								rows += `<tr>
+								<td>${i + 1}</td>
+									<td>${item.menuName }</td>
+									<td>${item.displayName  }</td>
+									<td>
+					<a href="/SidebarMenu/Edit/${item.id}" class="btn btn-sm btn-primary" title="Edit">
+						<i class="fas fa-edit"></i> Edit
+					</a>
+						 <button class="btn btn-sm btn-danger ms-1" title="Delete" onclick="deleteEmployee(${item.id})">
+					<i class="fas fa-trash-alt"></i> Delete
+				</button>
+				</td>
+								</tr>`;
+							});
+							$('#sidebarMenuBody').html(rows);
+						},
+						error: function () {
+								$('#sidebarMenuBody').html('<tr><td colspan="5" class="text-danger">Failed to load sidebar menu item data.</td></tr>');
+						}
+					});
+				}
+
+				$(document).ready(function () {
+					debugger;
+					loadSidebarMenu();
+
+		});
+
+	</script>
+}
+<script>
+
+
+	function deleteEmployee(id) {
+		if (confirm("Are you sure you want to delete this employee?")) {
+			$.ajax({
+				url: `/Employee/Delete/${id}`,
+				type: 'POST',
+				success: function (response) {
+					showMessage("Employee deleted successfully.", true);
+					loadEmployees();
+				},
+				error: function () {
+					showMessage("Failed to delete employee.", false);
+				}
+			});
+		}
+	}
+		function showMessage(message, isSuccess = true) {
+		const modal = new bootstrap.Modal(document.getElementById("messageModal"));
+		const messageContent = document.getElementById("messageContent");
+
+		document.querySelector("#messageModal .modal-header").classList.toggle("bg-success", isSuccess);
+		document.querySelector("#messageModal .modal-header").classList.toggle("bg-danger", !isSuccess);
+
+		messageContent.textContent = message;
+		modal.show();
+	}
+
+</script>
+
+
+
+
+
+

@@ -1,0 +1,90 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+
+/*Layoutpage css*/
+/*Layoutpage css*/
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.dashboard-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar with animated gradient like login page */
+.sidebar {
+    width: 220px;
+    color: #fff;
+    flex-shrink: 0;
+    background: radial-gradient(circle at 50% 45%, #00c077 0%, #00a36a 30%, #007a58 70%, #045b46 100%);
+}
+
+    .sidebar a {
+        display: block;
+        color: #fff;
+        padding: 12px 20px;
+        text-decoration: none;
+    }
+
+        .sidebar a:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+
+
+.main-content {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.header {
+    background-color: #f8f9fa;
+    padding: 10px 20px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.content-area {
+    padding: 20px;
+    flex-grow: 1;
+}
+
+footer {
+    background-color: #f8f9fa;
+    padding: 10px 20px;
+    border-top: 1px solid #dee2e6;
+}
+
+/* Gradient animation keyframes */
+@keyframes sidebarGradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+
+/*END*/
+
