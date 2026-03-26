@@ -15,26 +15,26 @@ namespace InfoSoftCrudExpression.Areas.Admin.ApiController
         {
             _guestPageService = guestPageService;
         }
-        //[HttpGet("GetState")]
-        //public async Task<IActionResult> GetState()
-        //{
-        //    try
-        //    {
-        //        var roles = await _stateService.GetState();
+        [HttpGet("GetAllGuest")]
+        public async Task<IActionResult> GetAllGuest()
+        {
+            try
+            {
+                var roles = await _guestPageService.GetAllGuest();
 
-        //        if (roles == null)
-        //        {
-        //            return NotFound(new { success = false, message = "No roles found" });
-        //        }
+                if (roles == null)
+                {
+                    return NotFound(new { success = false, message = "No roles found" });
+                }
 
-        //        return Ok(roles); // Agar plain list chahiye
-        //        // return Ok(new { success = true, data = roles });  // Agar wrapper chahiye
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return StatusCode(500, new { success = false, message = ex.Message });
-        //    }
-        //}
+                return Ok(roles); // Agar plain list chahiye
+                // return Ok(new { success = true, data = roles });  // Agar wrapper chahiye
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
 
         //[HttpGet("GetStateId")]
         //public async Task<IActionResult> GetCountryId(int Id)
@@ -53,27 +53,27 @@ namespace InfoSoftCrudExpression.Areas.Admin.ApiController
         //    }
         //}
 
-        //[HttpPost("Save")]
-        //public async Task<IActionResult> Save(StateModel state)
-        //{
-        //    try
-        //    {
-        //        if (state == null)
-        //            return BadRequest(new { message = "Role data is required." });
+        [HttpPost("Save")]
+        public async Task<IActionResult> Save(GuestPageModel guest)
+        {
+            try
+            {
+                if (guest == null)
+                    return BadRequest(new { message = "Role data is required." });
 
-        //        var result = await _stateService.AddState(state);
+                var result = await _guestPageService.AddGuest(guest);
 
-        //        return Ok(result);
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return StatusCode(StatusCodes.Status500InternalServerError, new
-        //        {
-        //            message = "An error occurred while saving the department.",
-        //            details = ex.Message
-        //        });
-        //    }
-        //}
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    message = "An error occurred while saving the department.",
+                    details = ex.Message
+                });
+            }
+        }
 
 
         //[HttpPost("DeleteById/{id}")]

@@ -8,29 +8,29 @@ using InfoSoftRepository;
 
 namespace InfoSoftService
 {
-    public class StateService : IStateService
+    public class GuestPageService : IGuestPageService
     {
-        private readonly IStateRepository _stateRepository;
-        public StateService(IStateRepository stateRepository)
+        private readonly IGuestPageRepository _guestPageRepository;
+        public GuestPageService(IGuestPageRepository guestPageRepository)
         {
-            _stateRepository = stateRepository;
+            _guestPageRepository = guestPageRepository;
         }
-        public async Task<ApiResponse<List<StateModel>>> GetState()
+        public async Task<ApiResponse<List<GuestPageModel>>> GetAllGuest()
         {
-            var state = await _stateRepository.GetState();
-            return new ApiResponse<List<StateModel>>
+            var guest = await _guestPageRepository.GetAllGuest();
+            return new ApiResponse<List<GuestPageModel>>
             {
-                  ResponseCode = HttpStatusCode.OK,
-                  Success = true,
-                  Data = state,
-                  Message = "State list fetched successfully",
-                  TotalCount = state.Count
+                ResponseCode = HttpStatusCode.OK,
+                Success = true,
+                Data = guest,
+                Message = "State list fetched successfully",
+                TotalCount = guest.Count
             };
         }
 
-        public async Task<ApiResponse<int>> AddState(StateModel state)
+        public async Task<ApiResponse<int>> AddGuest(GuestPageModel guest)
         {
-            return await _stateRepository.AddState(state);
+            return await _guestPageRepository.AddGuest(guest);
         }
 
         //public async Task<List<RoleModel>> GetUsersByRole(int RoleId)
@@ -38,10 +38,10 @@ namespace InfoSoftService
         //    return await _roleRepository.GetUsersByRole(RoleId);
         //}
 
-        public async Task<StateModel> GetStateById(int Id)
-        {
-            return await _stateRepository.GetStateById(Id);
-        }
+        //public async Task<StateModel> GetStateById(int Id)
+        //{
+        //    return await _stateRepository.GetStateById(Id);
+        //}
 
         //public async Task<ApiResponse<bool>> DeleteById(int id, bool isActive)
         //{
