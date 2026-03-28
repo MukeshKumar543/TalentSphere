@@ -22,95 +22,141 @@
 		color: #4e54c8;
 		font-weight: bold;
 	}
+
+	.card {
+		transition: 0.3s;
+	}
+
+		.card:hover {
+			transform: scale(1.01);
+			
+		}
+
+	.btn-success {
+		border-radius: 25px;
+	}
+
+	table th, table td {
+		vertical-align: middle !important;
+	}
+	.card-header{
+		background: linear-gradient(to right, #4e54c8, #8f94fb)
+	}
+
+	.god-text {
+		position: absolute;
+		font-weight: bold;
+		color: #ffd700;
+		text-shadow: 0 0 10px white;
+		opacity: 0;
+		transition: opacity 2s ease-in-out; /* 🔥 2 sec fade */
+	}
+
+
+	.watermark-container::before {
+		content: "Atithi Devo Bhava   Atithi Devo Bhava   Atithi Devo Bhava";
+		position: absolute;
+		top: 0;
+		left: 0;
+		font-size: 40px;
+		color: rgba(0,0,0,0.04);
+		transform: rotate(-30deg);
+		width: 200%;
+		height: 200%;
+		color: rgba(255, 193, 7, 0.15);
+	}
 </style>
-
-
-<section class="content">
+<section class="content mt-4">
 	<div class="container-fluid">
-		<div class="row">
-			<div class="col-md-12">
-				<div class="card card-secondary">
 
-					<form id="guestForm">
-						<div class="row">
-							<div class="col-md-4">
-								<div class="mb-3">
-									<label for="guestName" class="form-label">Name</label>
-									<input type="text" class="form-control" id="guestName" placeholder="Enter Name" required>
-								</div>
-							</div>
-							<div class="col-md-4">
-								<div class="mb-3">
-									<label for="guestAddress" class="form-label">Address</label>
-									<input type="text" class="form-control" id="guestAddress" placeholder="Enter Address" required>
-								</div>
-							</div>
-							<div class="col-md-4">
-								<div class="mb-3">
-									<label for="guestAmount" class="form-label">Amount</label>
-									<input type="number" class="form-control" id="guestAmount" placeholder="Enter Amount" required>
-								</div>
-							</div>
-							<div>
+		<!-- Card -->
+		<div class="card shadow-lg rounded-3 border-0">
 
-							<div class="mb-3 text-center">
-								<button type="submit" onclick="saveGuest()" class="btn btn-primary w-50">Submit</button>
+			<!-- Header -->
+			<div class="card-header bg-primary text-white position-relative d-flex align-items-center justify-content-between">
+
+				<!-- Left Icon -->
+				<img src="/images/god-left.png" style="height:40px;">
+
+				<!-- Animated Text -->
+				<span id="godText" class="god-text">🛕 Jai Shree Krishna 🙏</span>
+
+				<!-- Right Icon -->
+				<img src="/images/god-right.png" style="height:40px;">
+
+			</div>
+
+			<!-- Body -->
+			<div class="card-body">
+
+				<form id="guestForm" class="watermark-container">
+					<div class="row g-3">
+						<!-- Name -->
+						<div class="col-md-3">
+							<label class="form-label fw-bold">Name</label>
+							<input type="text" class="form-control" id="guestName" placeholder="Enter Name" required>
+						</div>
+
+						<!-- Guest Type -->
+						<div class="col-md-3">
+							<label class="form-label fw-bold">Guest Type</label><br>
+
+							<div class="form-check form-check-inline">
+								<input class="form-check-input" type="radio" name="guestType" value="1" checked>
+								<label class="form-check-label">Guest</label>
 							</div>
-					</form>
 
+							<div class="form-check form-check-inline">
+								<input class="form-check-input" type="radio" name="guestType" value="2">
+								<label class="form-check-label">Villagers</label>
+							</div>
+						</div>
 
+						<!-- Address -->
+						<div class="col-md-3">
+							<label class="form-label fw-bold">Address</label>
+							<input type="text" class="form-control" id="guestAddress" placeholder="Enter Address" required>
+						</div>
+
+						<!-- Amount -->
+						<div class="col-md-3">
+							<label class="form-label fw-bold">Amount</label>
+							<input type="number" step="0.01" class="form-control" id="guestAmount" placeholder="Enter Amount" required>
+						</div>
+
+						<!-- Button -->
+						<div class="mb-3 text-center"> <button type="submit" onclick="saveGuest()" class="btn btn-primary">Submit</button> </div>
+					</div>
+				</form>
+
+				<!-- Divider -->
+				<hr class="my-4">
+
+				<!-- Table -->
+				<div class="table-responsive">
+					<table class="table table-hover table-bordered text-center align-middle" id="guestTable">
+
+						<thead class="table-dark">
+							<tr>
+								<th>S.No</th>
+								<th>Name</th>
+								<th>Address</th>
+								<th>Amount (₹)</th>
+								<th>Action</th>
+							</tr>
+						</thead>
+
+						<tbody>
+							<!-- DataTable will fill -->
+						</tbody>
+
+					</table>
 				</div>
-				<table class="table table-striped mt-3" id="guestTable">
-					<thead>
-						<tr>
-							<th>Sno.</th>
-							<th>Name</th>
-							<th>Address</th>
-							<th>Amount</th>
-							<th>Action</th>
-						</tr>
-					</thead>
-					<tbody>
-						<!-- Guest entries will appear here -->
-					</tbody>
-				</table>
+
 			</div>
 		</div>
 	</div>
 </section>
-
-
-@* 
-<div class="container-fluid">
-	<div class="row justify-content-center">
-		<div class="col-md-6">
-			<div class="card card-secondary">
-				<h2 class="text-center mb-4">Guest Entry</h2>
-				<form id="guestForm">
-					<div class="mb-3">
-						<label for="guestName" class="form-label">Name</label>
-						<input type="text" class="form-control" id="guestName" placeholder="Enter Name" required>
-					</div>
-					<div class="mb-3">
-						<label for="guestAddress" class="form-label">Address</label>
-						<input type="text" class="form-control" id="guestAddress" placeholder="Enter Address" required>
-					</div>
-					<div class="mb-3">
-						<label for="guestAmount" class="form-label">Amount</label>
-						<input type="number" class="form-control" id="guestAmount" placeholder="Enter Amount" required>
-					</div>
-					<div class="mb-3 text-center">
-						<button type="submit" onclick="saveGuest()" class="btn btn-primary w-50">Submit</button>
-					</div>
-				</form>
-				<hr>
-
-			</div>
-		</div>
-	</div>
-</div> *@
-
-<!-- Bootstrap JS -->
 
 <script>
 
@@ -162,7 +208,12 @@
 				{ data: null },
 				{ data: 'fullName' },
 				{ data: 'address' },
-				{ data: 'amount' },
+				{
+					data: 'amount',
+					render: function (data) {
+						return parseFloat(data).toFixed(2);   // ✅ 1200 → 1200.00
+					}
+				},
 
 				{
 					data: 'id',
@@ -174,8 +225,34 @@
 						`;
 					}
 				}
-			]
+			],
+			drawCallback: function () {
+		var api = this.api();
+
+		// ❌ pehle old total row remove karo
+		$('#guestTable tbody tr.total-row').remove();
+
+		// total calculate
+		var total = api
+			.column(3, { page: 'current' })
+			.data()
+			.reduce(function (a, b) {
+				return parseFloat(a) + parseFloat(b);
+			}, 0);
+
+		// ✅ last row add karo
+		var totalRow = `
+			<tr class="total-row" style="font-weight:bold; background:#f8f9fa;">
+				<td colspan="3" style="text-align:right;">Total</td>
+				<td>₹ ${total.toFixed(2)}</td>
+				<td></td>
+			</tr>
+		`;
+
+		$('#guestTable tbody').append(totalRow);
+	}
 		});
+
 			table.on('order.dt search.dt', function () {
 		table.column(0, { search: 'applied', order: 'applied' })
 			.nodes()
@@ -186,4 +263,32 @@
 
 	});
 
+</script>
+
+<script>
+	function showGodText() {
+		const text = document.getElementById("godText");
+		const header = document.querySelector(".card-header");
+
+		const headerWidth = header.offsetWidth;
+		const headerHeight = header.offsetHeight;
+
+		// 🔥 random position anywhere inside header
+		const randomLeft = Math.random() * (headerWidth - 150);
+		const randomTop = Math.random() * (headerHeight - 30);
+
+		text.style.left = randomLeft + "px";
+		text.style.top = randomTop + "px";
+
+		// show (fade in)
+		text.style.opacity = "1";
+
+		// visible for 2 sec → then fade out
+		setTimeout(() => {
+			text.style.opacity = "0";
+		}, 2000);
+	}
+
+	// repeat cycle: 2 sec fade in + 2 sec visible + 2 sec fade out = ~6 sec
+	setInterval(showGodText, 6000);
 </script>
