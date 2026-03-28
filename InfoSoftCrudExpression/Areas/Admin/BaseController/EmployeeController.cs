@@ -44,5 +44,11 @@ namespace InfoSoftCrudExpression.Areas.Admin.BaseController
             return View();
         }
 
+        [HttpGet]
+        public async Task<ActionResult> Test2()
+        {
+
+            return View();
+        }
     }
 }
