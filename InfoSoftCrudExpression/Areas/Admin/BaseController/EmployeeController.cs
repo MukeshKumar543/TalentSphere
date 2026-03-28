@@ -36,6 +36,13 @@ namespace InfoSoftCrudExpression.Areas.Admin.BaseController
             }
             return View("Edit", model);
         }
-        
+
+        [HttpGet]
+        public async Task<ActionResult> Test()
+        {
+           
+            return View();
+        }
+
     }
 }
