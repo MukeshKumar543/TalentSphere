@@ -1,4 +1,9 @@
-﻿
+﻿@{
+	ViewData["Title"] = "Guest";
+}
+@{
+	var userId = User.FindFirst("UserId")?.Value ?? "0";
+}
 <style>
 	body {
 		background: #f2f7ff;
@@ -53,20 +58,8 @@
 	}
 
 
-	.watermark-container::before {
-		content: "Atithi Devo Bhava   Atithi Devo Bhava   Atithi Devo Bhava";
-		position: absolute;
-		top: 0;
-		left: 0;
-		font-size: 40px;
-		color: rgba(0,0,0,0.04);
-		transform: rotate(-30deg);
-		width: 200%;
-		height: 200%;
-		color: rgba(255, 193, 7, 0.15);
-	}
 </style>
-<section class="content mt-4">
+<section class="content">
 	<div class="container-fluid">
 
 		<!-- Card -->
@@ -102,7 +95,7 @@
 							<label class="form-label fw-bold">Guest Type</label><br>
 
 							<div class="form-check form-check-inline">
-								<input class="form-check-input" type="radio" name="guestType" value="1" checked>
+								<input class="form-check-input" type="radio" name="guestType" value="1">
 								<label class="form-check-label">Guest</label>
 							</div>
 
@@ -140,6 +133,7 @@
 							<tr>
 								<th>S.No</th>
 								<th>Name</th>
+								<th>Guest Type</th>
 								<th>Address</th>
 								<th>Amount (₹)</th>
 								<th>Action</th>
@@ -157,9 +151,77 @@
 		</div>
 	</div>
 </section>
+<!-- Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
 
+            <div class="modal-body">
+                <div class="mb-2">
+                    <label>Name</label>
+                    <input type="text" id="editName" class="form-control" />
+                    <input type="hidden" id="hdnId" value="0" />
+                </div>
+
+                <div class="mb-2">
+                    <label>Address</label>
+                    <input type="text" id="editAddress" class="form-control" />
+                </div>
+
+             <div class="mb-2">
+				<label>Guest Type</label><br />
+
+				<input type="radio" name="guestTypeEdit" value="1" id="guestType1" />
+				<label for="guestType1">Guest</label>
+
+				<input type="radio" name="guestTypeEdit" value="2" id="guestType2" class="ms-3" />
+				<label for="guestType2">Villager</label>
+			</div>
+
+                <div class="mb-2">
+                    <label>Amount</label>
+                    <input type="number" id="editAmount" class="form-control" />
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-success" onclick="saveEdit()">Save</button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
 <script>
+	let currentRowData = null;
 
+function editRow(id) {
+	debugger;
+    $.ajax({
+        url: '/api/Admin/GuestPageApi/GetGuestById',   
+        type: 'POST',
+        data: { Id: id },
+        success: function (response) {
+
+            // Bind data to modal fields
+            $("#hdnId").val(response.id);
+            $("#editName").val(response.fullName);
+            $("#editAddress").val(response.address);
+             $("input[name='guestTypeEdit'][value='" + response.guestType + "']").prop("checked", true);
+            $("#editAmount").val(response.amount);
+
+            // Open modal
+            $('#editModal').modal('show');
+        },
+        error: function (err) {
+            console.log(err);
+            alert("Error fetching data");
+        }
+    });
+}
 	// const tableBody = document.querySelector('#guestTable tbody');
 	// const form = document.getElementById('guestForm');
 
@@ -168,13 +230,17 @@
 		var Name = $("#guestName").val().trim();
 		var Address = $("#guestAddress").val().trim();
 	   var Amount = parseFloat($("#guestAmount").val());
+		var Guest = $("input[name='guestType']:checked").val();
+		var GuestType = Guest ? parseInt(Guest) : null;
 
 		const guest = {
 			Id: 0,
 			FullName: Name,
 			Address: Address,
 			Amount: Amount,
-			IsActive: 1
+			GuestType:GuestType,
+			IsActive: 1,
+			UserId:1
 		};
 
 		$.ajax({
@@ -207,11 +273,19 @@
 			columns: [
 				{ data: null },
 				{ data: 'fullName' },
+			{
+				data: 'guestType',
+				render: function (data) {
+					if (data == 1) return "Guest";
+					if (data == 2) return "Villager";
+					return "";
+				}
+			},
 				{ data: 'address' },
 				{
 					data: 'amount',
 					render: function (data) {
-						return parseFloat(data).toFixed(2);   // ✅ 1200 → 1200.00
+						return parseFloat(data).toFixed(2);  
 					}
 				},
 
@@ -219,6 +293,10 @@
 					data: 'id',
 					render: function (data) {
 						return `
+							
+							<button class="btn btn-primary btn-sm" onclick="editRow(${data})">
+								Edit
+							</button>
 							<button class="btn btn-danger btn-sm" onclick="deleteRow(${data})">
 								Delete
 							</button>
@@ -234,7 +312,7 @@
 
 		// total calculate
 		var total = api
-			.column(3, { page: 'current' })
+			.column(4, { page: 'current' })
 			.data()
 			.reduce(function (a, b) {
 				return parseFloat(a) + parseFloat(b);
@@ -243,7 +321,7 @@
 		// ✅ last row add karo
 		var totalRow = `
 			<tr class="total-row" style="font-weight:bold; background:#f8f9fa;">
-				<td colspan="3" style="text-align:right;">Total</td>
+				<td colspan="4" style="text-align:right;">Total</td>
 				<td>₹ ${total.toFixed(2)}</td>
 				<td></td>
 			</tr>
@@ -291,4 +369,42 @@
 
 	// repeat cycle: 2 sec fade in + 2 sec visible + 2 sec fade out = ~6 sec
 	setInterval(showGodText, 6000);
+
+
+	//Edit 
+	function saveEdit() {
+		debugger
+		let guestEdit = $("#editModal input[name='guestTypeEdit']:checked").val();
+		var guest = {
+			Id: $("#hdnId").val() ? parseInt($("#hdnId").val()) : 0,
+			FullName: $("#editName").val(),
+			Address: $("#editAddress").val(),
+			Amount: $("#editAmount").val() ? parseFloat($("#editAmount").val()) : 0,
+			GuestType: guestEdit ? parseInt(guestEdit) : null,
+			IsActive: 1,
+			UserId: 1
+		};
+		console.log(guest);
+		$.ajax({
+			url: '/api/Admin/GuestPageApi/Edit',
+			type: 'POST',
+			contentType: 'application/json',
+			data: JSON.stringify(guest),
+			success: function (response) {
+				
+				   $('#editModal').modal('hide');
+				    $("#hdnId").val('');
+					$("#editName").val('');
+					$("#editAddress").val('');
+					$("#editAmount").val('');
+					$("#editModal input[name='guestTypeEdit']").prop("checked", false);
+					 $('#guestForm')[0].reset();
+				table.ajax.reload();
+			},
+			error: function (err) {
+				console.log(err);
+				alert("Error saving data");
+			}
+		});
+	}
 </script>

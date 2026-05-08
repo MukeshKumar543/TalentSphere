@@ -42,14 +42,13 @@ namespace InfoSoftRepository
                 using (SqlConnection conn = new SqlConnection(_ConnectionString))
                 {
                     await conn.OpenAsync();
-
                     var parameters = new DynamicParameters();
                     parameters.Add("@Id", model.Id);
                     parameters.Add("@FullName ", model.FullName);
                     parameters.Add("@Amount", model.Amount);
                     parameters.Add("@Address", model.Address);
-
-                    // assuming your SP returns Id + Message
+                    parameters.Add("@GuestType", model.GuestType);
+                    parameters.Add("@UserId", model.UserId);
                     var result = await conn.QueryFirstOrDefaultAsync<(int Id, string Message)>(
                         "sp_SaveGuest",
                         parameters,
@@ -89,54 +88,31 @@ namespace InfoSoftRepository
             }
         }
 
-        ////public async Task<List<RoleModel>> GetUsersByRole(int RoleId)
-        ////{
-        ////    try
-        ////    {
-        ////        using (SqlConnection conn = new SqlConnection(_ConnectionString))
-        ////        {
-        ////            var parameters = new DynamicParameters();
-        ////            parameters.Add("@RoleId", RoleId);
+      
+        public async Task<GuestPageModel> GetGuestById(int Id)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(_ConnectionString))
+                {
+                    var parameters = new DynamicParameters();
+                    parameters.Add("@Id", Id);
 
-        ////            var result = await conn.QueryAsync<RoleModel>(
-        ////                "usp_GetUserByRole",
-        ////                parameters,
-        ////                commandType: CommandType.StoredProcedure
-        ////            );
+                    var result = await conn.QuerySingleOrDefaultAsync<GuestPageModel>(
+                        "usp_GetGuest",
+                        parameters,
+                        commandType: CommandType.StoredProcedure
+                    );
 
-        ////            return result.ToList();
-        ////        }
-        ////    }
-        ////    catch (Exception ex)
-        ////    {
-        ////        // Exception bubble up to controller
-        ////        throw new Exception("Error fetching users by role: " + ex.Message);
-        ////    }
-        ////}
-        //public async Task<StateModel> GetStateById(int Id)
-        //{
-        //    try
-        //    {
-        //        using (SqlConnection conn = new SqlConnection(_ConnectionString))
-        //        {
-        //            var parameters = new DynamicParameters();
-        //            parameters.Add("@Id", Id);
-
-        //            var result = await conn.QuerySingleOrDefaultAsync<StateModel>(
-        //                "usp_GetState",
-        //                parameters,
-        //                commandType: CommandType.StoredProcedure
-        //            );
-
-        //            return result;
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        // Exception bubble up to controller
-        //        throw new Exception("Error fetching users by role: " + ex.Message);
-        //    }
-        //}
+                    return result;
+                }
+            }
+            catch (Exception ex)
+            {
+                // Exception bubble up to controller
+                throw new Exception("Error fetching users by role: " + ex.Message);
+            }
+        }
 
         //public async Task<ApiResponse<bool>> DeleteById(int Id, bool isActive)
         //{

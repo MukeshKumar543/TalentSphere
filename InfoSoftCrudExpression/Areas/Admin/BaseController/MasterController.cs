@@ -75,10 +75,6 @@ namespace InfoSoftCrudExpression.Areas.Admin.BaseController
         {
             return View();
         }
-
-
-
-
         
         public async Task<ActionResult> StateEdit(int id)
         {
@@ -122,5 +118,9 @@ namespace InfoSoftCrudExpression.Areas.Admin.BaseController
             return View();
         }
 
+        public IActionResult ReportPdf()
+        {
+            return View();
+        }
     }
 }

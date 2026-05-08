@@ -33,10 +33,10 @@ namespace InfoSoftService
             return await _guestPageRepository.AddGuest(guest);
         }
 
-        //public async Task<List<RoleModel>> GetUsersByRole(int RoleId)
-        //{
-        //    return await _roleRepository.GetUsersByRole(RoleId);
-        //}
+        public async Task<GuestPageModel> GetGuestById(int Id)
+        {
+            return await _guestPageRepository.GetGuestById(Id);
+        }
 
         //public async Task<StateModel> GetStateById(int Id)
         //{

@@ -27,8 +27,8 @@ namespace InfoSoftCrudExpression.Areas.Admin.ApiController
                     return NotFound(new { success = false, message = "No roles found" });
                 }
 
-                return Ok(roles); // Agar plain list chahiye
-                // return Ok(new { success = true, data = roles });  // Agar wrapper chahiye
+                return Ok(roles); 
+               
             }
             catch (Exception ex)
             {
@@ -53,6 +53,27 @@ namespace InfoSoftCrudExpression.Areas.Admin.ApiController
         //    }
         //}
 
+        [HttpPost("Edit")]
+        public async Task<IActionResult> Edit([FromBody]GuestPageModel guest)
+        {
+            try
+            {
+                if (guest == null)
+                    return BadRequest(new { message = "Role data is required." });
+
+                var result = await _guestPageService.AddGuest(guest);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    message = "An error occurred while saving the department.",
+                    details = ex.Message
+                });
+            }
+        }
         [HttpPost("Save")]
         public async Task<IActionResult> Save(GuestPageModel guest)
         {
@@ -62,6 +83,26 @@ namespace InfoSoftCrudExpression.Areas.Admin.ApiController
                     return BadRequest(new { message = "Role data is required." });
 
                 var result = await _guestPageService.AddGuest(guest);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    message = "An error occurred while saving the department.",
+                    details = ex.Message
+                });
+            }
+        }
+        [HttpPost("GetGuestById")]
+        public async Task<IActionResult> GetGuestById([FromForm] int Id)
+        {
+            try
+            {
+                if (Id  == null || Id==0)
+                    return BadRequest(new { message = "Role data is required." });
+                var result = await _guestPageService.GetGuestById(Id);
 
                 return Ok(result);
             }

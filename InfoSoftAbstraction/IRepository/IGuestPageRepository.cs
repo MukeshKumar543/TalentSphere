@@ -7,7 +7,7 @@ namespace InfoSoftAbstraction.IRepository
     {
         Task<List<GuestPageModel>> GetAllGuest();
         Task<ApiResponse<int>> AddGuest(GuestPageModel guest);
-        //Task<StateModel> GetStateById(int Id);
+        Task<GuestPageModel> GetGuestById(int Id);
         //Task<ApiResponse<bool>> DeleteById(int Id, bool isActive);
 
 

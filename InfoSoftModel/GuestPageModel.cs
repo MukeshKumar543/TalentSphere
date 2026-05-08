@@ -12,8 +12,10 @@ namespace InfoSoftModel
         public string FullName { get; set; }
         public string Address { get; set; }
         public decimal Amount { get; set; }
+        public int? GuestType { get; set; }
         public int? IsActive { get; set; }
         public int? IsDeleted { get; set; }
+        public int? UserId { get; set; }
         public int? CreatedBy { get; set; }
         public int? UpdatedBy { get; set; }
         public string? CreatedOn { get; set; }
