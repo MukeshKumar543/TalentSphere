@@ -1,5 +1,7 @@
 ﻿using InfoSoftAbstraction.IService;
 using InfoSoftModel;
+using static InfoSoftModel.StudentRegModel;
+using InfoSoftService;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,11 +16,13 @@ namespace InfoSoftCrudExpression.Areas.Admin.BaseController
         private readonly ICountryService _countryService;
         private readonly IStateService _stateService;
         private readonly IDistrictService _districtService;
-        public MasterController(IRoleService roleService, ICountryService countryService,IStateService stateService)
+        private readonly IStudentService _studentService;
+        public MasterController(IRoleService roleService, ICountryService countryService,IStateService stateService, IStudentService studentService)
         {
             _roleService = roleService;
             _countryService = countryService;
             _stateService = stateService;
+            _studentService = studentService;
         }
         //Role Get Add Edit Method
         public IActionResult Role()
@@ -75,11 +79,7 @@ namespace InfoSoftCrudExpression.Areas.Admin.BaseController
         {
             return View();
         }
-
-
-
-
-        
+         
         public async Task<ActionResult> StateEdit(int id)
         {
             var model = new StateModel();
@@ -121,6 +121,26 @@ namespace InfoSoftCrudExpression.Areas.Admin.BaseController
         {
             return View();
         }
+
+        #region "Sart StudentReg"
+        public IActionResult StudentReg()
+        {
+            return View();
+        }
+        public async Task<ActionResult> StudentCreate(int id)
+        {
+            var model = new StudentRegModel();
+            if (id != 0)
+            {
+                var data = await _studentService.GetStudentById(id);
+                return View(data);
+            }
+            return View("StudentCreate", model);
+        }
+
+       
+        #endregion"End studentReg"
+
 
     }
 }

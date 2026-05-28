@@ -1,0 +1,359 @@
+﻿
+@{
+    ViewData["Title"] = "StudentReg";
+}
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<section class="content-header">
+    <div class="container-fluid">
+        <div class="row mb-2">
+            <div class="col-12 d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">StudentReg Master</h2>
+
+                <a href="javascript:void(0);"
+                   class="btn btn-secondary"
+                   onclick="window.history.back();">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+
+                <div class="card">
+
+                    <div class="card-header d-flex justify-content-between">
+
+                        <a class="btn btn-success"
+                           href="@Url.Action("StudentCreate", "Master")"
+                           title="Add New Record">
+
+                            <i class="fas fa-plus"></i>
+                        </a>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <table id="studentRegTable"
+                               class="table table-bordered table-striped">
+
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Roll No</th>
+                                    <th>Full Name</th>
+                                    <th>Father Name</th>
+                                   @*  <th>Date Birth</th>
+                                    <th>Mobile No</th>
+                                    <th>EmailId</th>
+                                    <th>Gender</th>
+                                    <th>Department</th>
+                                    <th>Course</th>
+                                    <th>City</th>
+                                    <th>Address</th>
+                                    <th>Profilepicture</th> *@
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+
+    <script>
+
+        $(document).ready(function () {
+
+            debugger;
+
+            $('#studentRegTable').DataTable({
+
+                processing: true,
+                serverSide: false,
+                responsive: true,
+                autoWidth: false,
+
+                ajax: {
+                    url: '/api/Admin/StudentApi/GetStudentReg',
+                    type: 'GET',
+
+                    dataSrc: function (json) {
+                        debugger
+                        console.log("API Response :", json);
+
+                        // If API returns { data : [] }
+                        if (json.data) {
+                            return json.data;
+                        }
+
+                        // If API returns direct array []
+                        return json;
+                    },
+
+                    error: function (xhr, error, thrown) {
+
+                        console.log("AJAX Error :", xhr.responseText);
+                        console.log("Error :", error);
+                        console.log("Thrown :", thrown);
+
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'API Error',
+                            text: 'Failed to load data.'
+                        });
+                    }
+                },
+
+                columns: [
+
+                    // Serial Number
+                    {
+                        data: null,
+                        render: function (data, type, row, meta) {
+                            return meta.row + 1;
+                        }
+                    },
+
+                    // Roll No
+                    {
+                        data: 'rollNo',
+                        defaultContent: ''
+                    },
+
+                    // Full Name
+                    {
+                        data: 'fullName',
+                        defaultContent: ''
+                    },
+
+                    // Father Name
+                    {
+                        data: 'fatherName',
+                        defaultContent: ''
+                    },
+
+                    // // DOB
+                    // {
+                    //     data: 'dateBirth',
+                    //     defaultContent: ''
+                    // },
+
+                    // // Mobile No
+                    // {
+                    //     data: 'mobileNo',
+                    //     defaultContent: ''
+                    // },
+
+                    //  // emailId
+                    // {
+                    //     data: 'emailId',
+                    //     defaultContent: ''
+                    // },
+
+                    //  // Gender
+                    // {
+                    //     data: 'gender',
+                    //     defaultContent: ''
+                    // },
+
+                    //  //Department
+                    // {
+                    //     data: 'department',
+                    //     defaultContent: ''
+                    // },
+
+                    //  // Course
+                    // {
+                    //     data: 'course',
+                    //     defaultContent: ''
+                    // },
+
+                    //   //City
+                    // {
+                    //     data: 'city',
+                    //     defaultContent: ''
+                    // },
+                    //   // Address
+                    // {
+                    //     data: 'address',
+                    //     defaultContent: ''
+                    // },
+                    //  // Profilepicture
+                    // {
+                    //     data: 'profilepicture',
+                    //     defaultContent: ''
+                    // },
+
+                    // Action Column
+                           {
+            data: null,
+            orderable: false,
+            searchable: false,
+
+            render: function (data, type, row) {
+
+                // let statusBtn = row.isActive
+                //     ? `<button class="btn btn-sm btn-success toggleStatus"
+                //                 data-id="${row.studentId}"
+                //                 data-status="true">
+
+                //             <i class="fa-solid fa-toggle-on"></i>
+                //        </button>`
+                //     : `<button class="btn btn-sm btn-danger toggleStatus"
+                //                 data-id="${row.studentId}"
+                //                 data-status="false">
+
+                //             <i class="fa-solid fa-toggle-off"></i>
+                //        </button>`;
+
+                    let statusBtn = row.isActive
+        ? `<button class="btn btn-sm btn-success toggleStatus"
+                    data-id="${row.studentId}"
+                    data-status="true">
+
+                <i class="fa-solid fa-toggle-on"></i>
+           </button>`
+        : `<button class="btn btn-sm btn-danger toggleStatus"
+                    data-id="${row.studentId}"
+                    data-status="false">
+
+                <i class="fa-solid fa-toggle-off"></i>
+           </button>`;
+
+                let editBtn = `
+                    <a href="/Admin/Master/StudentCreate/${row.studentId}"
+                       class="btn btn-sm btn-primary me-1">
+
+                        <i class="fas fa-edit"></i>
+                    </a>
+                `;
+
+                let deleteBtn = `
+                    <button class="btn btn-sm btn-danger deleteStudent"
+                            data-id="${row.studentId}">
+
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+
+                return `
+                    ${editBtn}
+                    ${deleteBtn}
+                    ${statusBtn}
+                `;
+            }
+        }
+        ],
+
+                lengthChange: true,
+
+                lengthMenu: [
+                    [5, 10, 25, 50, -1],
+                    [5, 10, 25, 50, "All"]
+                ],
+
+                buttons: [
+                    "copy",
+                    "csv",
+                    "excel",
+                    "pdf",
+                    "print"
+                ],
+
+                dom: 'Bfrtip',
+
+                initComplete: function () {
+
+                    console.log("DataTable Loaded Successfully");
+
+                }
+            });
+
+        });
+                $(document).on("click", ".toggleStatus", function () {
+
+            let studentId = $(this).data("id");
+            let currentStatus = $(this).data("status");
+
+            // Toggle
+            let newStatus = currentStatus == 1 ? 0 : 1;
+
+            $.ajax({
+                url: "/Student/ToggleStatus",
+                type: "POST",
+                data: {
+                    id: studentId,
+                    status: newStatus
+                },
+                success: function (response) {
+
+                    if (response.success) {
+
+                        Swal.fire({
+                            icon: "success",
+                            title: response.message,
+                            timer: 1500,
+                            showConfirmButton: false
+                        });
+
+                        loadStudentData();
+                    }
+                }
+            });
+
+        });
+                // Delete Button Click Event
+        $(document).on("click", ".deleteStudent", function () {
+            debugger;
+            let studentId = $(this).data("id");
+
+            if (confirm("Are you sure you want to delete this student?")) {
+
+                $.ajax({
+                    url: '/api/Admin/StudentApi/DeleteStudentById',
+                    type: 'POST',
+                    data: { id: studentId },
+
+                    success: function (response) {
+
+                        if (response.success) {
+
+                            alert("Student Deleted Successfully");
+
+                            // DataTable Reload
+                            $('#studentRegTable').DataTable().ajax.reload();
+
+                        } else {
+
+                            alert(response.message);
+                        }
+                    },
+
+                    error: function () {
+
+                        alert("Something went wrong");
+                    }
+                });
+            }
+        });
+
+    </script>
+}
+
