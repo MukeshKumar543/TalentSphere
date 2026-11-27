@@ -37,7 +37,7 @@ namespace InfoSoftCrudExpression.Areas.Admin.ApiController
             {
                 return StatusCode(500, new { success = false, message = ex.Message });
             }
-        }
+          }
 
         [HttpGet("GetCountryId")]
         public async Task<IActionResult> GetCountryId(int Id)

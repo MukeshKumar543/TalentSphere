@@ -1,5 +1,7 @@
 ﻿using InfoSoftAbstraction.IService;
 using InfoSoftModel;
+using static InfoSoftModel.StudentRegModel;
+using InfoSoftService;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -14,12 +16,15 @@ namespace InfoSoftCrudExpression.Areas.Admin.BaseController
         private readonly ICountryService _countryService;
         private readonly IStateService _stateService;
         private readonly IDistrictService _districtService;
+        private readonly IStudentService _studentService;
+        public MasterController(IRoleService roleService, ICountryService countryService,IStateService stateService, IStudentService studentService)
         private readonly IDoctorService _doctorservice;
         public MasterController(IRoleService roleService, ICountryService countryService,IStateService stateService, IDoctorService doctorservice)
         {
             _roleService = roleService;
             _countryService = countryService;
             _stateService = stateService;
+            _studentService = studentService;
             _doctorservice = doctorservice;
         }
         //Role Get Add Edit Method
@@ -77,11 +82,7 @@ namespace InfoSoftCrudExpression.Areas.Admin.BaseController
         {
             return View();
         }
-
-
-
-
-        
+         
         public async Task<ActionResult> StateEdit(int id)
         {
             var model = new StateModel();
@@ -123,6 +124,26 @@ namespace InfoSoftCrudExpression.Areas.Admin.BaseController
         {
             return View();
         }
+
+        #region "Sart StudentReg"
+        public IActionResult StudentReg()
+        {
+            return View();
+        }
+        public async Task<ActionResult> StudentCreate(int id)
+        {
+            var model = new StudentRegModel();
+            if (id != 0)
+            {
+                var data = await _studentService.GetStudentById(id);
+                return View(data);
+            }
+            return View("StudentCreate", model);
+        }
+
+       
+        #endregion"End studentReg"
+
 
         #region "Hospital Management System
         public IActionResult Doctor()
