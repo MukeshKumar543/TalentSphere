@@ -14,11 +14,13 @@ namespace InfoSoftCrudExpression.Areas.Admin.BaseController
         private readonly ICountryService _countryService;
         private readonly IStateService _stateService;
         private readonly IDistrictService _districtService;
-        public MasterController(IRoleService roleService, ICountryService countryService,IStateService stateService)
+        private readonly IDoctorService _doctorservice;
+        public MasterController(IRoleService roleService, ICountryService countryService,IStateService stateService, IDoctorService doctorservice)
         {
             _roleService = roleService;
             _countryService = countryService;
             _stateService = stateService;
+            _doctorservice = doctorservice;
         }
         //Role Get Add Edit Method
         public IActionResult Role()
@@ -121,6 +123,24 @@ namespace InfoSoftCrudExpression.Areas.Admin.BaseController
         {
             return View();
         }
+
+        #region "Hospital Management System
+        public IActionResult Doctor()
+        {
+            return View();
+        }
+        public async Task<ActionResult> CreateDoctor(int id)
+        {
+            var model = new DoctorModel();
+            if (id != 0)
+            {
+                var data = await _doctorservice.GetDoctorById(id);
+                return View(data);
+            }
+            return View("CreateDoctor", model);
+        }
+
+        #endregion
 
     }
 }

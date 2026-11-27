@@ -9,6 +9,8 @@ namespace InfoSoftAbstraction.IRepository
         Task<ApiResponse<int>> AddCountry(CountryModel country);
         Task<CountryModel> GetCountryById(int Id);
 
+        
+
 
         // Task<List<RoleModel>> GetUsersByRole(int RoleId);
         // Task<RoleModel> GetRoleById(int Id);

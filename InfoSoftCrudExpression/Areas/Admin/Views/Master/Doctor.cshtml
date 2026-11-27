@@ -1,0 +1,188 @@
+﻿<h2>Doctors Mster Page</h2>
+
+@{
+	ViewData["Title"] = "Doctor";
+}
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<section class="content-header">
+	<div class="container-fluid">
+		<div class="row mb-2">
+			<div class="col-12 d-flex justify-content-between align-items-center">
+				<h2 class="mb-0">Country Master</h2>
+				<a href="javascript:void(0);" class="btn btn-secondary" onclick="window.history.back();">
+					<i class="fas fa-arrow-left"></i> Back
+				</a>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="content">
+	<div class="container-fluid">
+		<div class="row">
+			<div class="col-12">
+				<div class="card">
+					<div class="card-header d-flex d-flex justify-content-between">
+
+						<a class="btn btn-success" href="@Url.Action("CreateDoctor", "Master", new { area = "Admin" })" title="Add New Record"><i class="fas fa-plus"></i></a>
+					</div>
+					<div class="card-body">
+						<table id="DoctorTable" class="table table-bordered table-striped">
+							<thead>
+								<tr>
+									<th>Sn No.</th>
+									<th>FirstName</th>
+									<th>LastName</th>
+									<th>DoctorCode</th>
+									<th>Gender</th>
+									<th>Date of Birth</th>
+									<th>Phone Number</th>
+									<th>Email</th>
+									<th>Address</th>
+									<th>Specialization</th>
+									<th>Qualification</th>
+									<th>Registration Number</th>
+									<th>Consultation Fee</th>
+									<th>Profile Image Url</th>
+									
+
+									<th>Action</th>
+								</tr>
+							</thead>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+@section Scripts {
+	<script>
+		$(document).ready(function () {
+		debugger;
+		var table = $('#DoctorTable').DataTable({
+		ajax: {
+		url: '/api/Admin/DoctorApi/GetDoctor',
+		
+		dataSrc: 'data'
+		},
+		columns: [
+		{
+		data: null,
+		render: function (data, type, row, meta) {
+		return meta.row + meta.settings._iDisplayStart + 1;
+		}
+		},
+		{ data: 'firstName' },
+		{ data: 'lastName' },
+		{ data: 'doctorCode' },
+		{ data: 'genderId' },
+
+		{ data: 'dob' },
+		{ data: 'phoneNumber' },
+		{ data: 'email' },
+		{ data: 'address' },
+		{ data: 'specializationId' },
+		{ data: 'qualification' },
+		{ data: 'registrationNumber' },
+		{ data: 'consultationFee' },
+		{
+		data: 'profileImageUrl',
+		render: function(data) {
+		if(data)
+		return `<img src="${data}" width="50" height="50"/>`;
+		return '';
+		}
+		},
+		{
+		data: null,
+		render: function (data, type, row) {
+		return `
+		<a href="/Admin/Master/CreateDoctor/${row.id}" class="btn btn-sm btn-primary">
+		<i class="fas fa-edit"></i>
+		</a>
+		`;
+		}
+		}
+		],
+		scrollX: false,
+		responsive: true,
+		lengthChange: true,
+		lengthMenu: [ [5, 10, 25, 50, -1], [5, 10, 25, 50, "All"] ],
+		autoWidth: true,
+		buttons: ["copy", "csv", "excel", "pdf", "print"],
+		initComplete: function () {
+		table.buttons().container().appendTo('#counrtyTable_wrapper .col-md-6:eq(0)');
+		}
+		});
+		});
+
+	</script>
+}
+
+
+<script>
+	function toggleStatusIcon(icon, id, currentStatus) {
+	let newStatus = !currentStatus;
+
+	Swal.fire({
+	title: 'Are you sure?',
+	text: `Do you want to change the status to ${newStatus ? 'Active' : 'Deactive'}?`,
+	icon: 'question',
+	showCancelButton: true,
+	confirmButtonText: 'Yes, change it!',
+	cancelButtonText: 'Cancel'
+	}).then((result) => {
+	if (result.isConfirmed) {
+	$.ajax({
+	url: `/api/DoctorApi/DeleteById/${id}`, // your API endpoint
+	type: "POST",
+	data: { isActive: newStatus },
+	success: function (response) {
+	Swal.fire(
+	response.success ? 'Success!' : 'Failed!',
+	response.message,
+	response.success ? 'success' : 'error'
+	);
+
+	if (response.success) {
+	// Update icon dynamically
+	if (newStatus) {
+	$(icon)
+	.removeClass('fa-solid fa-toggle-off text-danger')
+	.addClass('fa-solid fa-toggle-on text-success')
+	.attr('title', 'Active')
+	.attr('onclick', `toggleStatusIcon(this, ${id}, true)`);
+
+	// Optionally add edit button if it was hidden
+	if ($(icon).siblings('a.btn-primary').length === 0) {
+	$(icon).before(`
+	<a href="/Admin/Master/Edit/${id}" class="btn btn-sm btn-primary me-1">
+	<i class="fas fa-edit" title="Update Record"></i>
+	</a>
+	`);
+	}
+	} else {
+	$(icon)
+	.removeClass('fa-solid fa-toggle-on text-success')
+	.addClass('fa-solid fa-toggle-off text-danger')
+	.attr('title', 'Deactive')
+	.attr('onclick', `toggleStatusIcon(this, ${id}, false)`);
+
+	// Hide edit button
+	$(icon).siblings('a.btn-primary').remove();
+	}
+	}
+	},
+	error: function () {
+	Swal.fire('Error!', 'Something went wrong.', 'error');
+	}
+	});
+	}
+	});
+	}
+
+</script>

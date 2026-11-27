@@ -13,8 +13,8 @@ namespace InfoSoftRepository
     public class CountryRepository : ICountryRepository
     {
         private readonly string _ConnectionString = string.Empty;
-       // private readonly ILogger<DepartmentService> _logger;
-       // private readonly IUOW _uow;
+        // private readonly ILogger<DepartmentService> _logger;
+        // private readonly IUOW _uow;
         public CountryRepository(IConfiguration configuratiion)
         {
             _ConnectionString = configuratiion.GetConnectionString("DefaultConnection");
@@ -111,6 +111,9 @@ namespace InfoSoftRepository
         //        throw new Exception("Error fetching users by role: " + ex.Message);
         //    }
         //}
+       
+
+
         public async Task<CountryModel> GetCountryById(int Id)
         {
             try
@@ -135,6 +138,7 @@ namespace InfoSoftRepository
                 throw new Exception("Error fetching users by role: " + ex.Message);
             }
         }
+
         //public async Task<ApiResponse<int>> AssignRoles(RolesModel model)
         //{
         //    using (SqlConnection conn = new SqlConnection(_ConnectionString))

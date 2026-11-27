@@ -28,8 +28,14 @@ builder.Services.AddScoped<IActiveDeactiveService, ActiveDeactiveService>();
 builder.Services.AddScoped<IActiveDeactiveRepository, ActiveDeactiveRepository>();
 builder.Services.AddScoped<ICountryService, CountryService>();
 builder.Services.AddScoped<ICountryRepository, CountryRepository>();
+
+
+
 builder.Services.AddScoped<IStateService, StateService>();
 builder.Services.AddScoped<IStateRepository, StateRepository>();
+
+builder.Services.AddScoped<IDoctorService, DoctorService>();
+builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
 builder.Services.AddScoped<IDistrictService, DistrictService>();
 builder.Services.AddScoped<IDistrictRepository, DistrictRepository>();
 builder.Services.AddScoped<IGuestPageService, GuestPageService>();
